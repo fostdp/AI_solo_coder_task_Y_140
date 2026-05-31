@@ -1,0 +1,9 @@
+node_modules
+data
+*.db
+*.log
+test_*.txt
+debug.js
+test_validation.js
+.git
+.gitignore

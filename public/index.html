@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>食品冻干过程塌陷模拟</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🍓 食品冻干过程塌陷模拟</h1>
+            <p class="subtitle">基于传热传质与粘弹性模型的实时仿真系统</p>
+        </header>
+
+        <div class="main-content">
+            <div class="canvas-section">
+                <div class="canvas-wrapper">
+                    <canvas id="simulationCanvas" width="800" height="500"></canvas>
+                    <div class="canvas-overlay">
+                        <div class="legend">
+                            <h4>温度图例</h4>
+                            <div class="legend-bar">
+                                <div class="legend-gradient"></div>
+                                <div class="legend-labels">
+                                    <span>-50°C</span>
+                                    <span>-20°C</span>
+                                    <span>0°C</span>
+                                    <span>30°C</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layer-labels">
+                            <div class="layer-label dry-layer">干燥层</div>
+                            <div class="layer-label frozen-layer">冻结层</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="status-bar">
+                    <div class="status-item">
+                        <span class="label">模拟时间</span>
+                        <span class="value" id="simTime">0.0 h</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="label">干燥层厚度</span>
+                        <span class="value" id="dryThickness">0.0 mm</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="label">平均塌陷度</span>
+                        <span class="value" id="avgCollapse">0.0%</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="label">体积收缩率</span>
+                        <span class="value" id="volumeShrinkage">0.0%</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="label">复水性</span>
+                        <span class="value" id="rehydration">100%</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="label">状态</span>
+                        <span class="value status-badge" id="statusBadge">就绪</span>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-container">
+                        <h4>温度分布曲线</h4>
+                        <canvas id="tempChart" width="380" height="150"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h4>塌陷分布曲线</h4>
+                        <canvas id="collapseChart" width="380" height="150"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="control-section">
+                    <h3>🎛️ 工艺参数</h3>
+                    
+                    <div class="slider-group">
+                        <label for="shelfTemp">搁板温度</label>
+                        <div class="slider-row">
+                            <input type="range" id="shelfTemp" min="-50" max="50" value="0" step="1">
+                            <span class="slider-value" id="shelfTempValue">0°C</span>
+                        </div>
+                        <div class="range-info">
+                            <span>-50°C</span>
+                            <span>50°C</span>
+                        </div>
+                    </div>
+
+                    <div class="slider-group">
+                        <label for="vacuum">真空度</label>
+                        <div class="slider-row">
+                            <input type="range" id="vacuum" min="1" max="1000" value="100" step="1">
+                            <span class="slider-value" id="vacuumValue">100 Pa</span>
+                        </div>
+                        <div class="range-info">
+                            <span>1 Pa (高真空)</span>
+                            <span>1000 Pa (低真空)</span>
+                        </div>
+                    </div>
+
+                    <div class="slider-group">
+                        <label for="initialMoisture">初始含水率</label>
+                        <div class="slider-row">
+                            <input type="range" id="initialMoisture" min="50" max="90" value="75" step="1">
+                            <span class="slider-value" id="initialMoistureValue">75%</span>
+                        </div>
+                        <div class="range-info">
+                            <span>50%</span>
+                            <span>90%</span>
+                        </div>
+                    </div>
+
+                    <div class="slider-group">
+                        <label for="sampleThickness">样品厚度</label>
+                        <div class="slider-row">
+                            <input type="range" id="sampleThickness" min="5" max="30" value="15" step="1">
+                            <span class="slider-value" id="sampleThicknessValue">15 mm</span>
+                        </div>
+                        <div class="range-info">
+                            <span>5 mm</span>
+                            <span>30 mm</span>
+                        </div>
+                    </div>
+
+                    <div class="slider-group">
+                        <label for="simSpeed">模拟速度</label>
+                        <div class="slider-row">
+                            <input type="range" id="simSpeed" min="1" max="100" value="10" step="1">
+                            <span class="slider-value" id="simSpeedValue">10x</span>
+                        </div>
+                        <div class="range-info">
+                            <span>1x</span>
+                            <span>100x</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>▶️ 模拟控制</h3>
+                    <div class="button-group">
+                        <button id="startBtn" class="btn btn-primary">开始</button>
+                        <button id="pauseBtn" class="btn btn-warning" disabled>暂停</button>
+                        <button id="resetBtn" class="btn btn-danger">重置</button>
+                        <button id="snapshotBtn" class="btn btn-success">保存快照</button>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>📊 历史快照</h3>
+                    <div class="snapshot-list" id="snapshotList">
+                        <p class="empty-text">暂无快照记录</p>
+                    </div>
+                    <button id="refreshSnapshotsBtn" class="btn btn-outline btn-small">刷新列表</button>
+                </div>
+
+                <div class="control-section info-section">
+                    <h3>ℹ️ 模型说明</h3>
+                    <div class="info-content">
+                        <p><strong>传热模型：</strong>傅里叶热传导方程，考虑升华吸热</p>
+                        <p><strong>传质模型：</strong>基于菲克定律的水蒸气扩散</p>
+                        <p><strong>粘弹性模型：</strong>Maxwell模型计算玻璃化转变后的塌陷</p>
+                        <p><strong>复水性：</strong>基于孔隙结构变化的经验公式</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="simulation.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
